@@ -1,0 +1,60 @@
+[
+  {
+    "title": "Đề ôn tập Toán lớp 8 - Số 4 (mẫu)",
+    "grade": 8,
+    "duration_minutes": 60,
+    "description": "Đề trắc nghiệm ôn tập chương Phương trình bậc nhất, Pythagore, Tứ giác.",
+    "questions": [
+      {
+        "content": "Giải phương trình: 3x + 6 = 0. Tìm x.",
+        "topic": "Phương trình bậc nhất một biến",
+        "choices": [
+          { "content": "-2", "is_correct": true  },
+          { "content": "2",  "is_correct": false },
+          { "content": "-3", "is_correct": false },
+          { "content": "6",  "is_correct": false }
+        ]
+      },
+      {
+        "content": "Tam giác vuông có hai cạnh góc vuông là 3 cm và 4 cm. Cạnh huyền dài bao nhiêu cm?",
+        "topic": "Định lí Pythagore",
+        "choices": [
+          { "content": "5 cm",  "is_correct": true  },
+          { "content": "7 cm",  "is_correct": false },
+          { "content": "6 cm",  "is_correct": false },
+          { "content": "25 cm", "is_correct": false }
+        ]
+      },
+      {
+        "content": "Tính giá trị biểu thức: (a + b)² = a² + 2ab + b² với a = 3, b = 2.",
+        "topic": "Hằng đẳng thức đáng nhớ",
+        "choices": [
+          { "content": "25", "is_correct": true  },
+          { "content": "13", "is_correct": false },
+          { "content": "12", "is_correct": false },
+          { "content": "30", "is_correct": false }
+        ]
+      },
+      {
+        "content": "Hình bình hành có hai đường chéo như thế nào?",
+        "topic": "Tứ giác đặc biệt",
+        "choices": [
+          { "content": "Cắt nhau tại trung điểm của mỗi đường", "is_correct": true  },
+          { "content": "Bằng nhau",                              "is_correct": false },
+          { "content": "Vuông góc với nhau",                     "is_correct": false },
+          { "content": "Song song với nhau",                     "is_correct": false }
+        ]
+      },
+      {
+        "content": "Phân tích thành nhân tử: 6x + 12 = ?",
+        "topic": "Phân tích đa thức thành nhân tử",
+        "choices": [
+          { "content": "6(x + 2)",  "is_correct": true  },
+          { "content": "3(2x + 4)", "is_correct": false },
+          { "content": "6(x - 2)",  "is_correct": false },
+          { "content": "6x(1 + 2)", "is_correct": false }
+        ]
+      }
+    ]
+  }
+]

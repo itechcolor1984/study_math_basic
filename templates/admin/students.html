@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Quản lý học sinh{% endblock %}
+
+{% block content %}
+<a href="{{ url_for('admin_dashboard') }}" class="back-link">← Quay lại quản trị</a>
+
+<div class="admin-toolbar reveal-up" style="margin-top:.6rem;">
+  <div>
+    <h1 style="margin:0; font-family:var(--font-display); font-size:1.5rem; color:var(--board-deep);">Quản lý học sinh</h1>
+    <p class="hero-sub" style="margin:.25rem 0 0;">{{ students|length }} học sinh{% if grade_filter %} ở lớp {{ grade_filter }}{% endif %}</p>
+  </div>
+  <a href="{{ url_for('admin_add_student') }}" class="btn-primary">+ Thêm học sinh</a>
+</div>
+
+<div class="grade-tabs reveal-up">
+  <a href="{{ url_for('admin_students') }}" class="grade-tab {{ 'is-active' if not grade_filter }}">Tất cả</a>
+  {% for g in grade_options %}
+  <a href="{{ url_for('admin_students', grade=g) }}" class="grade-tab {{ 'is-active' if grade_filter == g }}">Lớp {{ g }}</a>
+  {% endfor %}
+</div>
+
+{% if not students %}
+<div class="empty-state reveal-up">Chưa có học sinh nào{% if grade_filter %} ở lớp này{% endif %}.</div>
+{% else %}
+<div class="table-wrap reveal-up">
+  <table class="history-table">
+    <thead>
+      <tr><th>Họ tên</th><th>Tên đăng nhập</th><th>Lớp</th><th>Số lần làm bài</th><th>Điểm TB /10</th><th>Ngày tạo</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for s in students %}
+      <tr>
+        <td><a href="{{ url_for('admin_student_history', user_id=s.id) }}" class="student-name-link">{{ s.full_name }}</a></td>
+        <td><code>{{ s.username }}</code></td>
+        <td>{{ s.grade }}</td>
+        <td>{{ stats.get(s.id, {}).get('attempt_count', 0) }}</td>
+        <td>{{ stats.get(s.id, {}).get('avg_score', 0) }}</td>
+        <td>{{ s.created_at.strftime('%d/%m/%Y') if s.created_at else '—' }}</td>
+        <td class="admin-actions">
+          <a href="{{ url_for('admin_student_history', user_id=s.id) }}" class="link-small">Xem điểm →</a>
+          <button type="button" class="link-small link-button" onclick="document.getElementById('reset-{{ s.id }}').hidden = !document.getElementById('reset-{{ s.id }}').hidden;">Đổi mật khẩu</button>
+          <form method="POST" action="{{ url_for('admin_delete_student', user_id=s.id) }}" onsubmit="return confirm('Xoá tài khoản {{ s.full_name }}? Toàn bộ lịch sử làm bài của học sinh này cũng sẽ bị xoá.');">
+            <button type="submit" class="link-small link-button" style="color:var(--red-pen);">Xoá</button>
+          </form>
+        </td>
+      </tr>
+      <tr id="reset-{{ s.id }}" hidden>
+        <td colspan="7" style="background: var(--paper-soft);">
+          <form method="POST" action="{{ url_for('admin_reset_password', user_id=s.id) }}" style="display:flex; gap:.6rem; align-items:center; padding:.5rem 0; flex-wrap:wrap;">
+            <input type="password" name="new_password" placeholder="Mật khẩu mới (≥ 4 ký tự)" required minlength="4" style="padding:.5rem .7rem; border-radius:8px; border:1.5px solid var(--line);">
+            <button type="submit" class="btn-secondary" style="padding:.5rem 1rem;">Lưu mật khẩu mới</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

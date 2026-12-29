@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Tạo đề thi mới{% endblock %}
+
+{% block content %}
+<div class="info-wrap reveal-up">
+  <a href="{{ url_for('admin_dashboard') }}" class="back-link">← Quay lại quản trị</a>
+  <div class="info-card">
+    <h1>Tạo đề thi mới</h1>
+    <form method="POST" class="auth-form">
+      <label class="field">
+        <span>Tên đề thi</span>
+        <input type="text" name="title" placeholder="vd: Đề ôn tập Toán lớp 3 - Số 4" required>
+      </label>
+      <div class="field-row">
+        <label class="field">
+          <span>Lớp</span>
+          <select name="grade">
+            {% for g in grade_options %}
+            <option value="{{ g }}">Lớp {{ g }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label class="field">
+          <span>Thời gian làm bài (phút)</span>
+          <input type="number" name="duration_minutes" value="60" min="10" max="120">
+        </label>
+      </div>
+      <label class="field">
+        <span>Mô tả ngắn</span>
+        <textarea name="description" rows="3" placeholder="Mô tả phạm vi kiến thức của đề"></textarea>
+      </label>
+      <button type="submit" class="btn-primary btn-block">Tạo đề và thêm câu hỏi</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

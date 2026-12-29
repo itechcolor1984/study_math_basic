@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Điểm số - {{ student.full_name }}{% endblock %}
+
+{% block content %}
+<a href="{{ url_for('admin_students') }}" class="back-link">← Quay lại danh sách học sinh</a>
+
+<section class="hero reveal-up">
+  <p class="eyebrow">Hồ sơ học sinh</p>
+  <h1>{{ student.full_name }}</h1>
+  <p class="hero-sub">Tên đăng nhập <code>{{ student.username }}</code> · Lớp {{ student.grade }} · Tham gia ngày {{ student.created_at.strftime('%d/%m/%Y') if student.created_at else '—' }}</p>
+</section>
+
+<div class="stat-row reveal-up">
+  <div class="stat-card">
+    <span class="stat-num">{{ attempts|length }}</span>
+    <span class="stat-label">lần đã làm bài</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-num">{{ avg_score }}</span>
+    <span class="stat-label">điểm trung bình /10</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-num">{{ best_score }}</span>
+    <span class="stat-label">điểm cao nhất /10</span>
+  </div>
+</div>
+
+<div class="chart-card reveal-up">
+  {% if attempts %}
+  <canvas id="progressChart" height="110"></canvas>
+  {% else %}
+  <div class="empty-state">Học sinh này chưa làm đề nào.</div>
+  {% endif %}
+</div>
+
+{% if exam_summary %}
+<h2 class="grade-heading reveal-up" style="margin-top:1.8rem;">Điểm theo từng đề</h2>
+<div class="table-wrap reveal-up">
+  <table class="history-table">
+    <thead>
+      <tr><th>Lớp</th><th>Tên đề</th><th>Số lần làm</th><th>Điểm cao nhất /10</th><th>Lần gần nhất</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for e in exam_summary %}
+      <tr>
+        <td>{{ e.exam.grade }}</td>
+        <td>{{ e.exam.title }}</td>
+        <td>{{ e.attempt_count }}</td>
+        <td><strong>{{ e.best_score }}</strong>/10</td>
+        <td>{{ e.latest_date.strftime('%d/%m/%Y') if e.latest_date else '—' }}</td>
+        <td><a href="{{ url_for('exam_result', attempt_id=e.latest_attempt_id) }}" class="link-small">Xem lại →</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+{% if attempts %}
+<h2 class="grade-heading reveal-up" style="margin-top:1.8rem;">Lịch sử đầy đủ từng lần làm bài</h2>
+<div class="table-wrap reveal-up">
+  <table class="history-table">
+    <thead>
+      <tr><th>Thời gian</th><th>Đề thi</th><th>Điểm</th><th>Số câu đúng</th><th>Trạng thái</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for a in attempts %}
+      <tr>
+        <td>{{ a.completed_at.strftime('%H:%M %d/%m/%Y') if a.completed_at else '—' }}</td>
+        <td>{{ a.exam.title }}</td>
+        <td><strong>{{ a.score_on_10 }}</strong>/10</td>
+        <td>{{ a.correct_count }}/{{ a.total_questions }}</td>
+        <td>
+          {% if a.status == 'auto_submitted' %}
+          <span class="badge badge-warn">Tự động nộp</span>
+          {% else %}
+          <span class="badge badge-ok">Đã nộp</span>
+          {% endif %}
+        </td>
+        <td><a href="{{ url_for('exam_result', attempt_id=a.id) }}" class="link-small">Xem lại →</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+{% if attempts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var ctx = document.getElementById('progressChart');
+  var labels = {{ chart_labels|tojson }};
+  var data = {{ chart_scores|tojson }};
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'Điểm /10',
+        data: data,
+        borderColor: '#1B4332',
+        backgroundColor: 'rgba(27,67,50,0.08)',
+        pointBackgroundColor: '#D7263D',
+        pointBorderColor: '#FBF7EE',
+        pointRadius: 5,
+        pointHoverRadius: 7,
+        borderWidth: 3,
+        tension: 0.35,
+        fill: true,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { min: 0, max: 10, ticks: { stepSize: 2 }, grid: { color: 'rgba(27,67,50,0.08)' } },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+});
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Đăng ký - Luyện Đề Toán Tiểu Học{% endblock %}
+{% block body_class %}auth-body{% endblock %}
+{% block nav %}{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card reveal-up">
+    <div class="auth-card-top">
+      <span class="brand-mark brand-mark-lg" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="4" y="4" width="40" height="40" rx="9" fill="var(--board)"/>
+          <path d="M13 25.5L20 32.5L36 14.5" stroke="var(--gold)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <h1>Tạo tài khoản học sinh</h1>
+      <p class="auth-sub">Chỉ mất 1 phút để bắt đầu luyện đề</p>
+    </div>
+
+    <form method="POST" class="auth-form" novalidate>
+      <label class="field">
+        <span>Họ và tên</span>
+        <input type="text" name="full_name" placeholder="Nguyễn Văn A" required autofocus value="{{ form.full_name or '' }}">
+      </label>
+      <label class="field">
+        <span>Tên đăng nhập</span>
+        <input type="text" name="username" placeholder="vd: vana2015" required value="{{ form.username or '' }}">
+      </label>
+      <label class="field">
+        <span>Đang học lớp</span>
+        <select name="grade">
+          {% for g in grade_options %}
+          <option value="{{ g }}" {{ 'selected' if form.grade|string == g|string }}>Lớp {{ g }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <div class="field-row">
+        <label class="field">
+          <span>Mật khẩu</span>
+          <input type="password" name="password" placeholder="Ít nhất 4 ký tự" required autocomplete="new-password">
+        </label>
+        <label class="field">
+          <span>Nhập lại mật khẩu</span>
+          <input type="password" name="confirm_password" placeholder="Nhập lại mật khẩu" required autocomplete="new-password">
+        </label>
+      </div>
+      <button type="submit" class="btn-primary btn-block">Đăng ký</button>
+    </form>
+
+    <p class="auth-foot">Đã có tài khoản? <a href="{{ url_for('login') }}">Đăng nhập</a></p>
+  </div>
+</div>
+{% endblock %}

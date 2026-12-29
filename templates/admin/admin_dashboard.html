@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Quản trị - Ngân hàng đề{% endblock %}
+
+{% block content %}
+<section class="hero reveal-up">
+  <p class="eyebrow">Khu vực quản trị</p>
+  <h1>Quản lý ngân hàng câu hỏi</h1>
+  <p class="hero-sub">Thêm đề mới, bổ sung câu hỏi hoặc ẩn/hiện đề trong ngân hàng.</p>
+</section>
+
+<div class="stat-row reveal-up">
+  <div class="stat-card">
+    <span class="stat-num">{{ exams|length }}</span>
+    <span class="stat-label">đề thi</span>
+  </div>
+  <a class="stat-card stat-card-link" href="{{ url_for('admin_students') }}">
+    <span class="stat-num">{{ student_count }}</span>
+    <span class="stat-label">học sinh đã đăng ký</span>
+  </a>
+  <div class="stat-card">
+    <span class="stat-num">{{ attempt_count }}</span>
+    <span class="stat-label">lượt làm bài</span>
+  </div>
+</div>
+
+<div class="admin-toolbar reveal-up">
+  <a href="{{ url_for('admin_add_exam') }}" class="btn-primary">+ Tạo đề thi mới</a>
+  <a href="{{ url_for('admin_students') }}" class="btn-secondary">Quản lý học sinh</a>
+</div>
+
+<div class="table-wrap reveal-up">
+  <table class="history-table">
+    <thead>
+      <tr><th>Lớp</th><th>Tên đề</th><th>Số câu</th><th>Thời gian</th><th>Trạng thái</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for exam in exams %}
+      <tr>
+        <td>{{ exam.grade }}</td>
+        <td>{{ exam.title }}</td>
+        <td>{{ exam.question_count }}</td>
+        <td>{{ exam.duration_minutes }} phút</td>
+        <td>
+          {% if exam.is_active %}
+          <span class="badge badge-ok">Đang hiển thị</span>
+          {% else %}
+          <span class="badge badge-warn">Đã ẩn</span>
+          {% endif %}
+        </td>
+        <td class="admin-actions">
+          <a href="{{ url_for('admin_exam_questions', exam_id=exam.id) }}" class="link-small">Câu hỏi →</a>
+          <form method="POST" action="{{ url_for('admin_toggle_exam', exam_id=exam.id) }}">
+            <button type="submit" class="link-small link-button">{{ 'Ẩn' if exam.is_active else 'Hiện' }}</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

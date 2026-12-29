@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Thêm câu hỏi - {{ exam.title }}{% endblock %}
+
+{% block content %}
+<div class="info-wrap reveal-up">
+  <a href="{{ url_for('admin_exam_questions', exam_id=exam.id) }}" class="back-link">← Quay lại danh sách câu hỏi</a>
+  <div class="info-card">
+    <h1>Thêm câu hỏi mới</h1>
+    <p class="hero-sub">{{ exam.title }}</p>
+
+    <form method="POST" class="auth-form">
+      <label class="field">
+        <span>Nội dung câu hỏi</span>
+        <textarea name="content" rows="2" required placeholder="vd: 12 + 8 = ?">{{ form.content or '' }}</textarea>
+      </label>
+      <label class="field">
+        <span>Chủ đề (không bắt buộc)</span>
+        <input type="text" name="topic" placeholder="vd: Cộng trong phạm vi 20" value="{{ form.topic or '' }}">
+      </label>
+
+      <p class="field-group-title">4 phương án trả lời — chọn đáp án đúng</p>
+      {% for i in range(4) %}
+      <label class="field choice-input-row">
+        <span>
+          <input type="radio" name="correct_index" value="{{ i }}" {{ 'checked' if i == 0 }} required>
+          Phương án {{ ['A','B','C','D'][i] }}
+        </span>
+        <input type="text" name="choice_{{ i }}" placeholder="Nội dung phương án {{ ['A','B','C','D'][i] }}" required value="{{ form['choice_' ~ i] if form else '' }}">
+      </label>
+      {% endfor %}
+
+      <button type="submit" class="btn-primary btn-block">Lưu câu hỏi</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

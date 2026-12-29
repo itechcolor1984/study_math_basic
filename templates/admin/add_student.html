@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Thêm học sinh mới{% endblock %}
+
+{% block content %}
+<div class="info-wrap reveal-up">
+  <a href="{{ url_for('admin_students') }}" class="back-link">← Quay lại danh sách học sinh</a>
+  <div class="info-card">
+    <h1>Thêm học sinh mới</h1>
+    <p class="hero-sub" style="margin:0 0 1.2rem;">Tạo tài khoản cho học sinh ngay tại đây thay vì để học sinh tự đăng ký.</p>
+
+    <form method="POST" class="auth-form">
+      <label class="field">
+        <span>Họ và tên</span>
+        <input type="text" name="full_name" placeholder="Nguyễn Văn A" required autofocus value="{{ form.full_name or '' }}">
+      </label>
+      <div class="field-row">
+        <label class="field">
+          <span>Tên đăng nhập</span>
+          <input type="text" name="username" placeholder="vd: vana2015" required value="{{ form.username or '' }}">
+        </label>
+        <label class="field">
+          <span>Đang học lớp</span>
+          <select name="grade">
+            {% for g in grade_options %}
+            <option value="{{ g }}" {{ 'selected' if form.grade|string == g|string }}>Lớp {{ g }}</option>
+            {% endfor %}
+          </select>
+        </label>
+      </div>
+      <label class="field">
+        <span>Mật khẩu</span>
+        <input type="password" name="password" placeholder="Ít nhất 4 ký tự" required>
+      </label>
+      <button type="submit" class="btn-primary btn-block">Tạo tài khoản học sinh</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Tiến bộ của tôi{% endblock %}
+
+{% block content %}
+<section class="hero reveal-up">
+  <p class="eyebrow">Sổ theo dõi</p>
+  <h1>Tiến bộ của bạn qua từng lần luyện đề</h1>
+  <p class="hero-sub">Theo dõi điểm số theo thời gian để biết mình đã tiến bộ ra sao.</p>
+</section>
+
+<div class="stat-row reveal-up">
+  <div class="stat-card">
+    <span class="stat-num">{{ attempts|length }}</span>
+    <span class="stat-label">lần đã làm bài</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-num">{{ avg_score }}</span>
+    <span class="stat-label">điểm trung bình /10</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-num">{{ best_score }}</span>
+    <span class="stat-label">điểm cao nhất /10</span>
+  </div>
+</div>
+
+<div class="chart-card reveal-up">
+  {% if attempts %}
+  <canvas id="progressChart" height="110"></canvas>
+  {% else %}
+  <div class="empty-state">Bạn chưa làm đề nào. Hãy <a href="{{ url_for('dashboard') }}">chọn một đề</a> để bắt đầu!</div>
+  {% endif %}
+</div>
+
+{% if attempts %}
+<div class="table-wrap reveal-up">
+  <table class="history-table">
+    <thead>
+      <tr><th>Thời gian</th><th>Đề thi</th><th>Điểm</th><th>Số câu đúng</th><th>Trạng thái</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for a in attempts %}
+      <tr>
+        <td>{{ a.completed_at.strftime('%H:%M %d/%m/%Y') if a.completed_at else '—' }}</td>
+        <td>{{ a.exam.title }}</td>
+        <td><strong>{{ a.score_on_10 }}</strong>/10</td>
+        <td>{{ a.correct_count }}/{{ a.total_questions }}</td>
+        <td>
+          {% if a.status == 'auto_submitted' %}
+          <span class="badge badge-warn">Tự động nộp</span>
+          {% else %}
+          <span class="badge badge-ok">Đã nộp</span>
+          {% endif %}
+        </td>
+        <td><a href="{{ url_for('exam_result', attempt_id=a.id) }}" class="link-small">Xem lại →</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+{% if attempts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var ctx = document.getElementById('progressChart');
+  var labels = {{ chart_labels|tojson }};
+  var data = {{ chart_scores|tojson }};
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'Điểm /10',
+        data: data,
+        borderColor: '#1B4332',
+        backgroundColor: 'rgba(27,67,50,0.08)',
+        pointBackgroundColor: '#D7263D',
+        pointBorderColor: '#FBF7EE',
+        pointRadius: 5,
+        pointHoverRadius: 7,
+        borderWidth: 3,
+        tension: 0.35,
+        fill: true,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { min: 0, max: 10, ticks: { stepSize: 2 }, grid: { color: 'rgba(27,67,50,0.08)' } },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+});
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,6 @@
+[
+  { "username": "vana2015",  "password": "1234", "full_name": "Nguyễn Văn A",  "grade": 5 },
+  { "username": "thib2015",  "password": "1234", "full_name": "Trần Thị B",    "grade": 5 },
+  { "username": "vanc2015",  "password": "1234", "full_name": "Lê Văn C",      "grade": 5 },
+  { "username": "thid2015",  "password": "1234", "full_name": "Phạm Thị D",    "grade": 5 }
+]

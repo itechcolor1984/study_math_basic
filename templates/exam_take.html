@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Đang làm bài - {{ exam.title }}{% endblock %}
+{% block body_class %}exam-body{% endblock %}
+
+{% block content %}
+<form id="examForm" method="POST" action="{{ url_for('exam_submit', attempt_id=attempt.id) }}">
+<input type="hidden" name="auto_submit" id="autoSubmitField" value="0">
+
+<div class="exam-topbar" id="examTopbar">
+  <div class="exam-topbar-inner">
+    <div class="exam-title-block">
+      <span class="exam-card-tag">Lớp {{ exam.grade }}</span>
+      <h1>{{ exam.title }}</h1>
+    </div>
+    <div class="exam-progress">
+      <span id="progressText">0/{{ questions|length }} câu đã trả lời</span>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+    <div class="exam-timer" id="examTimer" data-remaining="{{ remaining }}">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3.5 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span id="timerLabel">--:--</span>
+    </div>
+  </div>
+</div>
+
+<div class="exam-layout">
+  <aside class="question-nav" id="questionNav">
+    <p class="question-nav-title">Danh sách câu hỏi</p>
+    <div class="question-nav-grid">
+      {% for q in questions %}
+      <a href="#q-{{ q.id }}" class="nav-bubble" data-qid="{{ q.id }}">{{ loop.index }}</a>
+      {% endfor %}
+    </div>
+    <button type="button" class="btn-primary btn-block" id="openSubmitModal">Nộp bài</button>
+  </aside>
+
+  <div class="question-list">
+    {% for q in questions %}
+    <section class="question-card" id="q-{{ q.id }}" style="--stagger: {{ loop.index0 % 6 }}">
+      <p class="question-head"><span class="question-num">Câu {{ loop.index }}</span> {% if q.topic %}<span class="question-topic">{{ q.topic }}</span>{% endif %}</p>
+      <p class="question-content">{{ q.content }}</p>
+      <div class="choice-list">
+        {% for c in q.choices %}
+        <label class="choice">
+          <input type="radio" name="q_{{ q.id }}" value="{{ c.id }}" data-qid="{{ q.id }}">
+          <span class="choice-letter">{{ ['A','B','C','D'][loop.index0] }}</span>
+          <span class="choice-text">{{ c.content }}</span>
+          <svg class="circle-mark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M6,20 C6,8 20,4 50,4 C80,4 94,8 94,20 C94,32 80,36 50,36 C20,36 6,32 6,20 Z" pathLength="1"/>
+          </svg>
+        </label>
+        {% endfor %}
+      </div>
+    </section>
+    {% endfor %}
+
+    <button type="button" class="btn-primary btn-block btn-submit-bottom" id="openSubmitModalBottom">
+      Nộp bài
+    </button>
+  </div>
+</div>
+</form>
+
+<div class="modal-overlay" id="submitModal" hidden>
+  <div class="modal-card">
+    <h3 id="submitModalTitle">Nộp bài ngay bây giờ?</h3>
+    <p id="submitModalBody">Bạn đã trả lời <strong id="answeredCount">0</strong>/{{ questions|length }} câu. Sau khi nộp bài bạn sẽ không thể chỉnh sửa lại đáp án.</p>
+    <div class="modal-actions">
+      <button type="button" class="btn-secondary" id="cancelSubmit">Làm tiếp</button>
+      <button type="button" class="btn-primary" id="confirmSubmit">Nộp bài</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/exam.js') }}"></script>
+{% endblock %}

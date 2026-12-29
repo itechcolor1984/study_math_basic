@@ -1,0 +1,60 @@
+[
+  {
+    "title": "Đề ôn tập Toán lớp 12 - Giải tích (mẫu)",
+    "grade": 12,
+    "duration_minutes": 60,
+    "description": "Đề trắc nghiệm ôn tập Giải tích: Logarit, Đạo hàm, Tích phân, Số phức.",
+    "questions": [
+      {
+        "content": "Tính log₂(64).",
+        "topic": "Logarit",
+        "choices": [
+          { "content": "6",  "is_correct": true  },
+          { "content": "4",  "is_correct": false },
+          { "content": "5",  "is_correct": false },
+          { "content": "32", "is_correct": false }
+        ]
+      },
+      {
+        "content": "Giải phương trình 2^x = 32. Tìm x.",
+        "topic": "Phương trình mũ",
+        "choices": [
+          { "content": "5", "is_correct": true  },
+          { "content": "4", "is_correct": false },
+          { "content": "6", "is_correct": false },
+          { "content": "3", "is_correct": false }
+        ]
+      },
+      {
+        "content": "Tính đạo hàm của hàm số y = 3x² + 4x - 1 tại x = 2.",
+        "topic": "Đạo hàm",
+        "choices": [
+          { "content": "16", "is_correct": true  },
+          { "content": "12", "is_correct": false },
+          { "content": "20", "is_correct": false },
+          { "content": "10", "is_correct": false }
+        ]
+      },
+      {
+        "content": "Tính ∫ (từ 0 đến 3) của 2x dx.",
+        "topic": "Tích phân",
+        "choices": [
+          { "content": "9",  "is_correct": true  },
+          { "content": "6",  "is_correct": false },
+          { "content": "3",  "is_correct": false },
+          { "content": "18", "is_correct": false }
+        ]
+      },
+      {
+        "content": "Tính (3 + 2i) + (1 - 5i).",
+        "topic": "Số phức",
+        "choices": [
+          { "content": "4 - 3i", "is_correct": true  },
+          { "content": "4 + 3i", "is_correct": false },
+          { "content": "2 - 3i", "is_correct": false },
+          { "content": "3 - 5i", "is_correct": false }
+        ]
+      }
+    ]
+  }
+]

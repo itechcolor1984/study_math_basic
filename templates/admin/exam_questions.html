@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Câu hỏi - {{ exam.title }}{% endblock %}
+
+{% block content %}
+<div class="info-wrap reveal-up">
+  <a href="{{ url_for('admin_dashboard') }}" class="back-link">← Quay lại quản trị</a>
+
+  <div class="admin-toolbar" style="margin-bottom:1rem;">
+    <div>
+      <h1 style="margin:0;">{{ exam.title }}</h1>
+      <p class="hero-sub" style="margin:.25rem 0 0;">Lớp {{ exam.grade }} · {{ questions|length }} câu hỏi</p>
+    </div>
+    <a href="{{ url_for('admin_add_question', exam_id=exam.id) }}" class="btn-primary">+ Thêm câu hỏi</a>
+  </div>
+
+  {% if not questions %}
+  <div class="empty-state">Đề này chưa có câu hỏi nào. Hãy thêm câu hỏi đầu tiên.</div>
+  {% endif %}
+
+  {% for q in questions %}
+  <div class="review-card" style="--i:{{ loop.index0 % 5 }}">
+    <div class="review-body">
+      <p class="review-q"><span class="question-num">Câu {{ loop.index }}</span> {{ q.content }}
+        {% if q.topic %}<span class="question-topic">{{ q.topic }}</span>{% endif %}
+      </p>
+      <ul class="review-choices">
+        {% for c in q.choices %}
+        <li class="{{ 'is-correct-choice' if c.is_correct }}">
+          <span class="choice-letter">{{ ['A','B','C','D'][loop.index0] }}</span>
+          <span>{{ c.content }}</span>
+          {% if c.is_correct %}<span class="correct-tag">Đáp án đúng</span>{% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      <form method="POST" action="{{ url_for('admin_delete_question', question_id=q.id) }}" onsubmit="return confirm('Xoá câu hỏi này?');">
+        <button type="submit" class="link-small link-button" style="color:var(--red-pen);">Xoá câu hỏi</button>
+      </form>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

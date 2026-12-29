@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Kết quả - {{ attempt.exam.title }}{% endblock %}
+
+{% block content %}
+<div class="result-wrap">
+  <section class="result-summary reveal-up">
+    <div class="result-score-ring" data-pct="{{ attempt.percentage }}">
+      <svg viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="52" class="ring-track"/>
+        <circle cx="60" cy="60" r="52" class="ring-fill" id="ringFill"/>
+      </svg>
+      <div class="result-score-num">
+        <strong>{{ attempt.score_on_10 }}</strong><span>/10</span>
+      </div>
+    </div>
+    <div class="result-info">
+      <p class="eyebrow">{{ attempt.exam.title }}</p>
+      <h1>
+        {% if attempt.percentage >= 80 %}Xuất sắc! 🎉
+        {% elif attempt.percentage >= 50 %}Khá tốt, cố gắng hơn nữa!
+        {% else %}Cần luyện tập thêm nhé!
+        {% endif %}
+      </h1>
+      <p class="result-detail">
+        Trả lời đúng <strong>{{ attempt.correct_count }}/{{ attempt.total_questions }}</strong> câu
+        {% if attempt.status == 'auto_submitted' %} · <span class="badge badge-warn">Đã hết giờ, hệ thống tự động nộp bài</span>{% endif %}
+      </p>
+      <p class="result-meta">Thời gian làm bài: {{ (attempt.duration_seconds // 60) }} phút {{ (attempt.duration_seconds % 60) }} giây</p>
+
+      <div class="result-actions">
+        <form method="POST" action="{{ url_for('exam_start', exam_id=attempt.exam.id) }}">
+          <button type="submit" class="btn-primary">Làm lại đề này</button>
+        </form>
+        <a href="{{ url_for('dashboard') }}" class="btn-secondary">Chọn đề khác</a>
+        <a href="{{ url_for('history') }}" class="btn-secondary">Xem tiến bộ</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="result-review">
+    <h2>Xem lại chi tiết bài làm</h2>
+    {% for item in detail %}
+    <div class="review-card {{ 'is-correct' if item.is_correct else 'is-wrong' }}" style="--i: {{ loop.index0 }}">
+      <div class="review-mark" aria-hidden="true">
+        {% if item.is_correct %}
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none"><path d="M4 13l5 5L20 6" pathLength="1" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="draw-path"/></svg>
+        {% else %}
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none"><path d="M5 5l14 14M19 5L5 19" pathLength="1" stroke="currentColor" stroke-width="3" stroke-linecap="round" class="draw-path"/></svg>
+        {% endif %}
+      </div>
+      <div class="review-body">
+        <p class="review-q"><span class="question-num">Câu {{ loop.index }}</span> {{ item.question.content }}</p>
+        <ul class="review-choices">
+          {% for c in item.choices %}
+          <li class="{{ 'is-correct-choice' if c.is_correct }} {{ 'is-chosen-wrong' if (c.id == item.chosen_id and not c.is_correct) }}">
+            <span class="choice-letter">{{ ['A','B','C','D'][loop.index0] }}</span>
+            <span>{{ c.content }}</span>
+            {% if c.id == item.chosen_id %}<span class="chosen-tag">Bạn chọn</span>{% endif %}
+            {% if c.is_correct %}<span class="correct-tag">Đáp án đúng</span>{% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+        {% if item.chosen_id is none %}
+        <p class="review-skip">Bạn chưa trả lời câu này.</p>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var ring = document.getElementById('ringFill');
+  var pct = parseFloat(document.querySelector('.result-score-ring').dataset.pct) || 0;
+  var circumference = 2 * Math.PI * 52;
+  ring.style.strokeDasharray = circumference;
+  ring.style.strokeDashoffset = circumference;
+  requestAnimationFrame(function () {
+    setTimeout(function () {
+      ring.style.strokeDashoffset = circumference - (circumference * pct / 100);
+    }, 120);
+  });
+});
+</script>
+{% endblock %}

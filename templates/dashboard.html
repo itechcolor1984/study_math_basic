@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Ngân hàng đề - Luyện Toán Tiểu Học{% endblock %}
+
+{% block content %}
+<section class="hero reveal-up">
+  <p class="eyebrow">Chào {{ current_user.full_name }}</p>
+  <h1>Chọn một đề để bắt đầu luyện tập</h1>
+  <p class="hero-sub">Toàn bộ đề trong ngân hàng câu hỏi đều hiển thị dưới đây. Mỗi đề trộn nhiều dạng kiến thức từ lớp 1 đến lớp 12, làm trong 60 phút và có thể làm lại bất cứ lúc nào.</p>
+</section>
+
+<div class="grade-tabs reveal-up" role="tablist" aria-label="Lọc theo lớp">
+  <a href="{{ url_for('dashboard') }}" class="grade-tab {{ 'is-active' if not grade_filter }}">Tất cả</a>
+  {% for g in grade_options %}
+  <a href="{{ url_for('dashboard', grade=g) }}" class="grade-tab {{ 'is-active' if grade_filter == g }}">Lớp {{ g }}</a>
+  {% endfor %}
+</div>
+
+{% if not exams_by_grade %}
+<div class="empty-state reveal-up">
+  <p>Chưa có đề thi nào phù hợp với lựa chọn này.</p>
+</div>
+{% endif %}
+
+{% for grade, exams in exams_by_grade.items() %}
+<section class="grade-section reveal-up">
+  <h2 class="grade-heading"><span class="grade-chip">Lớp {{ grade }}</span> Đề ôn tập Toán</h2>
+  <div class="exam-grid">
+    {% for exam in exams %}
+    <a class="exam-card" href="{{ url_for('exam_info', exam_id=exam.id) }}" style="--stagger: {{ loop.index0 }}">
+      <div class="exam-card-fold" aria-hidden="true"></div>
+      <div class="exam-card-head">
+        <span class="exam-card-tag">Lớp {{ exam.grade }} · {{ exam.question_count }} câu</span>
+        {% if best_scores.get(exam.id) is not none %}
+        <span class="score-pill">Tốt nhất: {{ best_scores.get(exam.id) }}/{{ exam.question_count }}</span>
+        {% endif %}
+      </div>
+      <h3>{{ exam.title }}</h3>
+      <p>{{ exam.description }}</p>
+      <div class="exam-card-foot">
+        <span class="exam-meta">⏱ {{ exam.duration_minutes }} phút</span>
+        {% if attempt_counts.get(exam.id) %}
+        <span class="exam-meta">Đã làm {{ attempt_counts.get(exam.id) }} lần</span>
+        {% else %}
+        <span class="exam-meta exam-meta-new">Chưa làm</span>
+        {% endif %}
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Đăng nhập - Luyện Đề Toán Tiểu Học{% endblock %}
+{% block body_class %}auth-body{% endblock %}
+{% block nav %}{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card reveal-up">
+    <div class="auth-card-top">
+      <span class="brand-mark brand-mark-lg" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="4" y="4" width="40" height="40" rx="9" fill="var(--board)"/>
+          <path d="M13 25.5L20 32.5L36 14.5" stroke="var(--gold)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <h1>Luyện Toán Phổ Thông</h1>
+      <p class="auth-sub">Lớp 1 đến lớp 12 · Đăng nhập để bắt đầu chọn đề và luyện tập</p>
+    </div>
+
+    <form method="POST" class="auth-form" novalidate>
+      <label class="field">
+        <span>Tên đăng nhập</span>
+        <input type="text" name="username" placeholder="vd: hocsinh" required autofocus autocomplete="username">
+      </label>
+      <label class="field">
+        <span>Mật khẩu</span>
+        <input type="password" name="password" placeholder="••••••••" required autocomplete="current-password">
+      </label>
+      <button type="submit" class="btn-primary btn-block">Đăng nhập</button>
+    </form>
+
+    <p class="auth-foot">Chưa có tài khoản? <a href="{{ url_for('register') }}">Đăng ký ngay</a></p>
+
+    <div class="demo-hint">
+      <strong>Tài khoản thử nghiệm</strong>
+      <div class="demo-hint-row"><span>Học sinh</span><code>hocsinh / 123456</code></div>
+      <div class="demo-hint-row"><span>Quản trị</span><code>admin / admin123</code></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

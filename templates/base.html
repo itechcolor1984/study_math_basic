@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>{% block title %}Luyện Đề Toán Tiểu Học{% endblock %}</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+{% block extra_head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+
+<div class="grid-backdrop" aria-hidden="true"></div>
+
+{% block nav %}
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="{{ url_for('dashboard') if current_user.is_authenticated else url_for('login') }}">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="4" y="4" width="40" height="40" rx="9" fill="var(--board)"/>
+          <path d="M13 25.5L20 32.5L36 14.5" stroke="var(--gold)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" class="brand-tick"/>
+        </svg>
+      </span>
+      <span class="brand-text">
+        <strong>Luyện Toán</strong><span class="brand-sub">Lớp 1 – 12 · Chương trình phổ thông</span>
+      </span>
+    </a>
+
+    {% if current_user.is_authenticated %}
+    <button class="nav-toggle" id="navToggle" aria-label="Mở menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <nav class="nav-links" id="navLinks">
+      <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint == 'dashboard' }}">Ngân hàng đề</a>
+      <a href="{{ url_for('history') }}" class="{{ 'active' if request.endpoint == 'history' }}">Tiến bộ của tôi</a>
+      {% if current_user.is_admin %}
+      <a href="{{ url_for('admin_dashboard') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('admin') }}">Quản trị</a>
+      {% endif %}
+      <span class="nav-user">
+        <span class="nav-user-dot" aria-hidden="true">{{ current_user.full_name[:1]|upper }}</span>
+        {{ current_user.full_name }} <small>(Lớp {{ current_user.grade }})</small>
+      </span>
+      <a href="{{ url_for('logout') }}" class="btn-ghost-small">Đăng xuất</a>
+    </nav>
+    {% endif %}
+  </div>
+</header>
+{% endblock %}
+
+<main class="page-shell">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-stack">
+        {% for category, message in messages %}
+          <div class="flash flash-{{ category }}" role="alert">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+</main>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>
