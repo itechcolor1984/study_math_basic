@@ -17,6 +17,8 @@
   /* ---------------- Dem nguoc thoi gian ---------------- */
   var remaining = parseInt(timerEl.dataset.remaining, 10) || 0;
 
+  var deadline = Date.now() + remaining * 1000;
+
   function formatTime(sec) {
     var m = Math.floor(sec / 60);
     var s = sec % 60;
@@ -24,6 +26,7 @@
   }
 
   function tick() {
+    remaining = Math.max(0, Math.round((deadline - Date.now()) / 1000));
     timerLabel.textContent = formatTime(Math.max(0, remaining));
     if (remaining <= 300) {
       timerEl.classList.add('is-warning');
@@ -34,9 +37,7 @@
       submitForm();
       return;
     }
-    remaining -= 1;
   }
-  tick();
   var intervalId = setInterval(tick, 1000);
 
   /* ---------------- Tien do tra loi ---------------- */
@@ -66,6 +67,27 @@
     });
   });
   updateProgress();
+
+  /* ---------------- Luu nhap dap an (tai lai trang khong mat) ---------------- */
+  var draftKey = 'draft:' + form.getAttribute('action');
+  try {
+    var draft = JSON.parse(localStorage.getItem(draftKey)) || {};
+    Object.keys(draft).forEach(function (name) {
+      var input = form.querySelector('input[name="' + name + '"][value="' + draft[name] + '"]');
+      if (input) {
+        input.checked = true;
+        input.dispatchEvent(new Event('change'));
+      }
+    });
+    form.addEventListener('change', function (e) {
+      if (e.target.type !== 'radio') return;
+      draft[e.target.name] = e.target.value;
+      try { localStorage.setItem(draftKey, JSON.stringify(draft)); } catch (err) {}
+    });
+  } catch (err) {}
+
+  // goi tick sau cung, vi het gio se nop form ngay
+  tick();
 
   /* ---------------- Theo doi cau hoi dang xem (nav highlight) ---------------- */
   if ('IntersectionObserver' in window && questionCards.length) {

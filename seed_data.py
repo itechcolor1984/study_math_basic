@@ -1,14 +1,17 @@
 # -*- coding: utf-8 -*-
 """
 Script khoi tao du lieu mau (seed) cho ung dung Luyen De Toan Tieu Hoc.
-Chay: python seed_data.py
-Se tao file database instance/math_app.db voi:
- - 1 tai khoan admin (admin / admin123)
- - 1 tai khoan hoc sinh demo (hocsinh / 123456)
- - Nhieu de thi (moi lop 1-5 co 3 de), moi de la trac nghiem 4 dap an
+Chay: python seed_data.py [--demo] [--admin-password ...] [--reset]
+Tao instance/math_app.db gom tai khoan admin va 3 de moi lop (1-12).
+Khong ghi de du lieu da co, tru khi dung --reset.
 """
+import argparse
 import os
-from app import create_app
+import secrets
+import shutil
+import sys
+from datetime import datetime
+from app import create_app, BASE_DIR
 from models import db, User, Exam, Question, Choice
 from question_bank import build_exam_questions
 
@@ -34,20 +37,35 @@ EXAM_TITLES = {
 }
 
 
-def seed():
+def seed(reset=False, demo_account=False, admin_password=None):
     app = create_app()
     with app.app_context():
-        db.drop_all()
         db.create_all()
+        if User.query.first() or Exam.query.first():
+            if not reset:
+                print("Database da co du lieu, KHONG thay doi gi. Muon tao lai: python seed_data.py --reset")
+                return
+            if input("XOA TOAN BO du lieu cu? Go 'yes' de tiep tuc: ").strip().lower() != "yes":
+                print("Da huy.")
+                return
+            db_path = os.path.join(BASE_DIR, "instance", "math_app.db")
+            backup = db_path + datetime.now().strftime(".%Y%m%d_%H%M%S.bak")
+            shutil.copy2(db_path, backup)
+            print(f"Da sao luu: {backup}")
+            db.drop_all()
+            db.create_all()
+
+        generated = not admin_password
+        admin_password = admin_password or secrets.token_urlsafe(9)
 
         admin = User(username="admin", full_name="Quản trị viên", grade=5, is_admin=True)
-        admin.set_password("admin123")
+        admin.set_password(admin_password)
         db.session.add(admin)
 
-        demo = User(username="hocsinh", full_name="Học sinh Demo", grade=3, is_admin=False)
-        demo.set_password("123456")
-        db.session.add(demo)
-        db.session.commit()
+        if demo_account:
+            demo = User(username="hocsinh", full_name="Học sinh Demo", grade=3, is_admin=False)
+            demo.set_password("123456")
+            db.session.add(demo)
 
         total_exams = 0
         total_questions = 0
@@ -90,9 +108,19 @@ def seed():
 
         db.session.commit()
         print(f"Da tao {total_exams} de thi va {total_questions} cau hoi.")
-        print("Tai khoan admin: admin / admin123")
-        print("Tai khoan demo : hocsinh / 123456")
+        print(f"Tai khoan admin: admin / {admin_password}")
+        if generated:
+            print(">>> Ghi lai mat khau nay, no chi hien MOT LAN.")
+        if demo_account:
+            print("Tai khoan demo : hocsinh / 123456")
 
 
 if __name__ == "__main__":
-    seed()
+    parser = argparse.ArgumentParser(description="Tao database va de thi mau.")
+    parser.add_argument("--reset", action="store_true", help="Sao luu roi xoa, tao lai database")
+    parser.add_argument("--demo", action="store_true", help="Tao them hocsinh/123456")
+    parser.add_argument("--admin-password", help="Mat khau admin (bo trong: sinh ngau nhien)")
+    args = parser.parse_args()
+    if args.admin_password and len(args.admin_password) < 8:
+        sys.exit("Mat khau admin can it nhat 8 ky tu.")
+    seed(args.reset, args.demo, args.admin_password)

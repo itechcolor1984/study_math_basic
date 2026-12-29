@@ -4,6 +4,7 @@ Ung dung Flask: Luyen De Toan Tieu Hoc (Lop 1 - 5)
 Chay: python app.py  (mac dinh port 5600)
 """
 import os
+import secrets
 from datetime import datetime
 
 from flask import Flask, render_template, redirect, url_for, request, flash, jsonify, abort
@@ -25,10 +26,37 @@ GRADE_OPTIONS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
 # nay vi khong co completed_at/diem so hop le - khong duoc dua vao bat ky thong ke hay lich su nao.
 COMPLETED_STATUSES = ("completed", "auto_submitted")
 
+# So giay cho phep nop tre (mang cham, may vua mo lai)
+SUBMIT_GRACE_SECONDS = 120
+
+
+def load_secret_key():
+    """Uu tien bien moi truong; neu khong co thi tu sinh 1 lan, luu trong instance/ (khong len git)."""
+    if os.environ.get("SECRET_KEY"):
+        return os.environ["SECRET_KEY"]
+    path = os.path.join(BASE_DIR, "instance", "secret_key")
+    try:
+        with open(path, "x", encoding="utf-8") as f:
+            f.write(secrets.token_hex(32))
+    except FileExistsError:
+        pass
+    with open(path, encoding="utf-8") as f:
+        return f.read().strip()
+
+
+def to_int(value, default, low, high):
+    """Doi sang so nguyen; sai kieu thi dung mac dinh, ngoai khoang thi keo ve bien."""
+    try:
+        return min(max(int(value), low), high)
+    except (TypeError, ValueError):
+        return default
+
 
 def create_app():
+    # Ban clone moi tu git chua co thu muc instance/ -> SQLite se bao loi neu khong tao
+    os.makedirs(os.path.join(BASE_DIR, "instance"), exist_ok=True)
     app = Flask(__name__)
-    app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "doi-khoa-bi-mat-truoc-khi-trien-khai-thuc-te")
+    app.config["SECRET_KEY"] = load_secret_key()
     app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///" + os.path.join(BASE_DIR, "instance", "math_app.db")
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
@@ -49,6 +77,10 @@ def create_app():
         return {"grade_options": GRADE_OPTIONS}
 
     register_routes(app)
+
+    # Tao bang con thieu, du chay bang python app.py, flask run hay gunicorn
+    with app.app_context():
+        db.create_all()
     return app
 
 
@@ -127,7 +159,7 @@ def register_routes(app):
                 flash(error, "danger")
                 return render_template("register.html", form=request.form)
 
-            user = User(username=username, full_name=full_name, grade=int(grade))
+            user = User(username=username, full_name=full_name, grade=to_int(grade, 1, 1, 12))
             user.set_password(password)
             db.session.add(user)
             db.session.commit()
@@ -149,7 +181,10 @@ def register_routes(app):
                 login_user(user)
                 flash(f"Chào mừng {user.full_name} trở lại!", "success")
                 next_url = request.args.get("next")
-                return redirect(next_url or url_for("dashboard"))
+                # chi cho phep chuyen huong noi bo (chong open redirect)
+                if not next_url or not next_url.startswith("/") or next_url.startswith("//") or "\\" in next_url:
+                    next_url = url_for("dashboard")
+                return redirect(next_url)
             flash("Tên đăng nhập hoặc mật khẩu không đúng.", "danger")
 
         return render_template("login.html")
@@ -234,7 +269,7 @@ def register_routes(app):
             choice_id = form_data.get(f"q_{q.id}")
             chosen = None
             is_correct = False
-            if choice_id:
+            if choice_id and choice_id.isdecimal():
                 chosen = db.session.get(Choice, int(choice_id))
                 if chosen and chosen.question_id == q.id and chosen.is_correct:
                     is_correct = True
@@ -253,7 +288,9 @@ def register_routes(app):
         attempt.score = correct_count
         attempt.total_questions = len(questions)
         attempt.completed_at = datetime.utcnow()
-        attempt.duration_seconds = int((attempt.completed_at - attempt.started_at).total_seconds())
+        attempt.duration_seconds = min(
+            int((attempt.completed_at - attempt.started_at).total_seconds()), exam.duration_minutes * 60
+        )
         attempt.status = status
         db.session.commit()
 
@@ -266,8 +303,13 @@ def register_routes(app):
         if attempt.status != "in_progress":
             return redirect(url_for("exam_result", attempt_id=attempt.id))
 
-        is_auto = request.form.get("auto_submit") == "1"
-        _grade_attempt(attempt, request.form, "auto_submitted" if is_auto else "completed")
+        elapsed = (datetime.utcnow() - attempt.started_at).total_seconds()
+        if elapsed > attempt.exam.duration_minutes * 60 + SUBMIT_GRACE_SECONDS:
+            flash("Bài nộp quá giờ nên các đáp án không được tính.", "warning")
+            _grade_attempt(attempt, {}, "auto_submitted")
+        else:
+            is_auto = request.form.get("auto_submit") == "1"
+            _grade_attempt(attempt, request.form, "auto_submitted" if is_auto else "completed")
         return redirect(url_for("exam_result", attempt_id=attempt.id))
 
     @app.route("/attempt/<int:attempt_id>/timeout")
@@ -364,9 +406,9 @@ def register_routes(app):
         admin_required()
         if request.method == "POST":
             title = request.form.get("title", "").strip()
-            grade = int(request.form.get("grade", 1))
+            grade = to_int(request.form.get("grade"), 1, 1, 12)
             description = request.form.get("description", "").strip()
-            duration = int(request.form.get("duration_minutes", 60))
+            duration = to_int(request.form.get("duration_minutes"), 60, 1, 300)
             if not title:
                 flash("Vui lòng nhập tên đề thi.", "danger")
                 return render_template("admin/add_exam.html")
@@ -394,7 +436,7 @@ def register_routes(app):
             content = request.form.get("content", "").strip()
             topic = request.form.get("topic", "").strip()
             choice_texts = [request.form.get(f"choice_{i}", "").strip() for i in range(4)]
-            correct_index = int(request.form.get("correct_index", 0))
+            correct_index = to_int(request.form.get("correct_index"), 0, 0, 3)
 
             if not content or not all(choice_texts):
                 flash("Vui lòng nhập đầy đủ câu hỏi và 4 phương án.", "danger")
@@ -477,7 +519,7 @@ def register_routes(app):
             username = request.form.get("username", "").strip().lower()
             password = request.form.get("password", "")
             full_name = request.form.get("full_name", "").strip()
-            grade = int(request.form.get("grade", 1))
+            grade = to_int(request.form.get("grade"), 1, 1, 12)
 
             error = None
             if not username or not password or not full_name:
@@ -589,5 +631,10 @@ def register_routes(app):
 app = create_app()
 
 if __name__ == "__main__":
-    os.makedirs(os.path.join(BASE_DIR, "instance"), exist_ok=True)
-    app.run(host="0.0.0.0", port=5600, debug=True)
+    with app.app_context():
+        empty = not User.query.first() and not Exam.query.first()
+    if empty:
+        print("Database trong, dang tao du lieu mau...")
+        from seed_data import seed
+        seed(demo_account=True)
+    app.run(host="0.0.0.0", port=5600, debug=os.environ.get("FLASK_DEBUG") == "1")

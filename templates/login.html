@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Đăng nhập - Luyện Đề Toán Tiểu Học{% endblock %}
+{% block title %}Đăng nhập - Luyện Đề Toán Phổ Thông{% endblock %}
 {% block body_class %}auth-body{% endblock %}
 {% block nav %}{% endblock %}
 
@@ -30,12 +30,6 @@
     </form>
 
     <p class="auth-foot">Chưa có tài khoản? <a href="{{ url_for('register') }}">Đăng ký ngay</a></p>
-
-    <div class="demo-hint">
-      <strong>Tài khoản thử nghiệm</strong>
-      <div class="demo-hint-row"><span>Học sinh</span><code>hocsinh / 123456</code></div>
-      <div class="demo-hint-row"><span>Quản trị</span><code>admin / admin123</code></div>
-    </div>
   </div>
 </div>
 {% endblock %}

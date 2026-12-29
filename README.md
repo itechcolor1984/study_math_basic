@@ -17,18 +17,32 @@
 
 ## Cài đặt và chạy
 
+Yêu cầu: Python 3.10+ và Git. Database **không** nằm trong repo, bạn tự tạo sau khi clone.
+
 ```bash
-cd math_app
+git clone <URL-repo>
+cd <thu-muc-repo>
+python -m venv .venv
+# Windows:        .venv\Scripts\activate
+# Linux / macOS:  source .venv/bin/activate
 pip install -r requirements.txt
-python seed_data.py    # Chạy MỘT LẦN để tạo database (sẽ xoá data cũ nếu chạy lại)
-python app.py          # Chạy server, mở http://localhost:5600
+python seed_data.py     # tạo database + đề mẫu, in mật khẩu admin
+python app.py           # mở http://localhost:5600 (database trống sẽ tự tạo dữ liệu, kèm hocsinh / 123456)
 ```
 
-**Tài khoản mặc định sau khi seed:**
-- Quản trị: `admin / admin123`
-- Học sinh mẫu: `hocsinh / 123456`
+| Lệnh | Tác dụng |
+|---|---|
+| `python seed_data.py` | Tạo database nếu đang trống |
+| `python seed_data.py --demo` | Kèm tài khoản `hocsinh / 123456` (chỉ để thử) |
+| `python seed_data.py --admin-password "..."` | Tự đặt mật khẩu admin (từ 8 ký tự) |
+| `python seed_data.py --reset` | Sao lưu rồi tạo lại database (hỏi xác nhận) |
 
-> ⚠️ `seed_data.py` sẽ **XOÁ TOÀN BỘ** database và tạo lại từ đầu (36 đề, 3 đề/lớp, lớp 1–12). Chỉ chạy khi muốn reset hoàn toàn. Để bổ sung đề mà giữ nguyên dữ liệu cũ, dùng các cách dưới đây.
+**Cấu hình (biến môi trường, không bắt buộc)**
+
+- `SECRET_KEY`: nếu không đặt, app tự sinh và lưu ở `instance/secret_key`.
+- `FLASK_DEBUG=1`: bật debug, chỉ dùng trên máy phát triển.
+
+Database ở `instance/math_app.db`; sao lưu bằng cách copy file này. Đề và học sinh bạn tự thêm sẽ không có trong repo.
 
 ---
 
@@ -186,4 +200,4 @@ pip install gunicorn
 gunicorn -w 4 -b 0.0.0.0:5600 app:app
 ```
 
-Nhớ đổi `SECRET_KEY` trong `app.py` hoặc đặt biến môi trường `SECRET_KEY` trước khi triển khai.
+Gunicorn chỉ chạy trên Linux/macOS. Chạy `python seed_data.py` trước khi khởi động.
